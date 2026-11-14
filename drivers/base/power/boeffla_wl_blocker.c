@@ -93,7 +93,8 @@ static ssize_t wakelock_blocker_store(struct device * dev, struct device_attribu
 		return -EINVAL;
 
 	// store user configured wakelock list and rebuild search string
-	sscanf(buf, "%254s", list_wl);
+	if (sscanf(buf, "%254s", list_wl) != 1)
+		list_wl[0] = '\0';
 	build_search_string(list_wl_default, list_wl);
 
 	return n;
@@ -120,7 +121,8 @@ static ssize_t wakelock_blocker_default_store(struct device * dev, struct device
 		return -EINVAL;
 
 	// store default, predefined wakelock list and rebuild search string
-	sscanf(buf, "%99s", list_wl_default);
+	if (sscanf(buf, "%99s", list_wl_default) != 1)
+		list_wl_default[0] = '\0';
 	build_search_string(list_wl_default, list_wl);
 
 	return n;
