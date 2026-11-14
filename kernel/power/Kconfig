@@ -163,6 +163,14 @@ config PM_WAKELOCKS_GC
 	depends on PM_WAKELOCKS
 	default y
 
+config BOEFFLA_WL_BLOCKER
+	bool "Boeffla wakelock blocker"
+	depends on PM_SLEEP
+	default n
+	help
+	  Allows blocking of individual kernel wakelocks by name through
+	  /sys/class/misc/boeffla_wakelock_blocker/. Built-in only.
+
 config PM
 	bool "Device power management core functionality"
 	help
