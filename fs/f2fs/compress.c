@@ -2203,7 +2203,6 @@ struct decompress_io_ctx *f2fs_alloc_dic(struct compress_ctx *cc)
 	struct decompress_io_ctx *dic;
 	struct page *page;
 	pgoff_t start_idx = start_idx_of_cluster(cc);
-	struct f2fs_sb_info *sbi = F2FS_I_SB(cc->inode);
 	int i, ret;
 
 	dic = kmem_cache_zalloc(dic_entry_slab, GFP_NOFS);
@@ -2384,6 +2383,8 @@ static void f2fs_free_dic(struct decompress_io_ctx *dic,
 		bool bypass_destroy_callback)
 {
 	int i;
+	/* use sbi in dic to avoid UFA of dic->inode*/
+	struct f2fs_sb_info *sbi = dic->sbi;
 	if(f2fs_compress_layout(dic->inode) == COMPRESS_FIXED_INPUT)
 		f2fs_release_decomp_mem(dic, bypass_destroy_callback, true);
 
@@ -2450,8 +2451,6 @@ static void __f2fs_decompress_end_io(struct decompress_io_ctx *dic, bool failed,
 	bool skip_unlock;
 #endif
 	int i;
-	/* use sbi in dic to avoid UFA of dic->inode*/
-	struct f2fs_sb_info *sbi = dic->sbi;
 
 	for (i = 0; i < dic->cluster_size; i++) {
 		struct page *rpage = dic->rpages[i];
