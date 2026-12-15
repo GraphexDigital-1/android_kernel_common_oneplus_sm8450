@@ -666,6 +666,8 @@ out:
 }
 EXPORT_SYMBOL_GPL(usb_gadget_vbus_disconnect);
 
+extern int deny_new_usb;
+
 /**
  * usb_gadget_connect - software-controlled connect to USB host
  * @gadget:the peripheral being connected
@@ -683,6 +685,16 @@ int usb_gadget_connect(struct usb_gadget *gadget)
 
 	if (!gadget->ops->pullup) {
 		ret = -EOPNOTSUPP;
+		goto out;
+	}
+
+	/*
+	 * Not an error: udc_bind_to_driver() would undo the bind, and nothing
+	 * would bind it again once the block is lifted. Userspace clears
+	 * deny_new_usb and then writes "connect" to soft_connect.
+	 */
+	if (deny_new_usb) {
+		dev_info(&gadget->dev, "blocked USB gadget connection\n");
 		goto out;
 	}
 
