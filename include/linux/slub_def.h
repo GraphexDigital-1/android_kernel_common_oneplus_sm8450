@@ -132,6 +132,12 @@ struct kmem_cache {
 	unsigned int useroffset;	/* Usercopy region offset */
 	unsigned int usersize;		/* Usercopy region size */
 
+#if defined(CONFIG_SLAB_CANARY) && !defined(__GENKSYMS__)
+	/* Before node[] so earlier offsets stay; hidden from genksyms so CRCs stay. */
+	unsigned long random_active;
+	unsigned long random_inactive;
+#endif
+
 	struct kmem_cache_node *node[MAX_NUMNODES];
 };
 
