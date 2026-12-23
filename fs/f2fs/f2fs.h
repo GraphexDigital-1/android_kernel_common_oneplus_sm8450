@@ -1875,6 +1875,7 @@ struct f2fs_sb_info {
 	unsigned int total_node_count;		/* total node block count */
 	unsigned int total_valid_node_count;	/* valid node block count */
 	int dir_level;				/* directory level */
+	unsigned long seq_file_ra_mul;		/* multiplier for ra_pages of seq. files in fadvise */
 	int readdir_ra;				/* readahead inode in readdir */
 	u64 max_io_bytes;			/* max io bytes to merge IOs */
 
@@ -4643,6 +4644,7 @@ unsigned int f2fs_shrink_age_extent_tree(struct f2fs_sb_info *sbi,
  */
 #define MIN_RA_MUL	2
 
+#define MAX_RA_MUL	256
 int __init f2fs_init_sysfs(void);
 void f2fs_exit_sysfs(void);
 int f2fs_register_sysfs(struct f2fs_sb_info *sbi);
