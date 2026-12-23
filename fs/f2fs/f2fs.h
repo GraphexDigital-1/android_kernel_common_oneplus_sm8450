@@ -4561,7 +4561,6 @@ extern const struct file_operations f2fs_file_operations;
 extern const struct inode_operations f2fs_file_inode_operations;
 extern const struct address_space_operations f2fs_dblock_aops;
 extern const struct address_space_operations f2fs_node_aops;
-extern const struct iomap_ops f2fs_iomap_ops;
 extern const struct address_space_operations f2fs_meta_aops;
 extern const struct inode_operations f2fs_dir_inode_operations;
 extern const struct inode_operations f2fs_symlink_inode_operations;
@@ -4664,8 +4663,8 @@ unsigned int f2fs_shrink_age_extent_tree(struct f2fs_sb_info *sbi,
  * sysfs.c
  */
 #define MIN_RA_MUL	2
-#define MAX_RA_MUL	256
 
+#define MAX_RA_MUL	256
 int __init f2fs_init_sysfs(void);
 void f2fs_exit_sysfs(void);
 int f2fs_register_sysfs(struct f2fs_sb_info *sbi);
@@ -5035,9 +5034,6 @@ static inline bool f2fs_force_buffered_io(struct inode *inode,
 	if (fsverity_active(inode))
 		return true;
 	if (f2fs_compressed_file(inode))
-		return true;
-	/* iomap would report inline data as a hole; writes convert it first */
-	if (rw == READ && f2fs_has_inline_data(inode))
 		return true;
 	if (f2fs_is_multi_device(sbi))
 		return true;
