@@ -3844,12 +3844,12 @@ static inline void f2fs_reset_iostat(struct f2fs_sb_info *sbi)
 {
 	int i;
 
-	spin_lock(&sbi->iostat_lock);
+	spin_lock_irq(&sbi->iostat_lock);
 	for (i = 0; i < NR_IO_TYPE; i++) {
 		sbi->rw_iostat[i] = 0;
 		sbi->prev_rw_iostat[i] = 0;
 	}
-	spin_unlock(&sbi->iostat_lock);
+	spin_unlock_irq(&sbi->iostat_lock);
 }
 
 extern void f2fs_record_iostat(struct f2fs_sb_info *sbi);
@@ -3857,9 +3857,11 @@ extern void f2fs_record_iostat(struct f2fs_sb_info *sbi);
 static inline void f2fs_update_iostat(struct f2fs_sb_info *sbi,
 			enum iostat_type type, unsigned long long io_bytes)
 {
+	unsigned long flags;
+
 	if (!sbi->iostat_enable)
 		return;
-	spin_lock(&sbi->iostat_lock);
+	spin_lock_irqsave(&sbi->iostat_lock, flags);
 	sbi->rw_iostat[type] += io_bytes;
 
 	if (type == APP_WRITE_IO || type == APP_DIRECT_IO)
@@ -3871,7 +3873,7 @@ static inline void f2fs_update_iostat(struct f2fs_sb_info *sbi,
 		sbi->rw_iostat[APP_BUFFERED_READ_IO] =
 			sbi->rw_iostat[APP_READ_IO] -
 			sbi->rw_iostat[APP_DIRECT_READ_IO];
-	spin_unlock(&sbi->iostat_lock);
+	spin_unlock_irqrestore(&sbi->iostat_lock, flags);
 
 	f2fs_record_iostat(sbi);
 }
