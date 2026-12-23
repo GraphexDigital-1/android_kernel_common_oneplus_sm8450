@@ -3082,7 +3082,7 @@ static inline int cow_user_page(struct page *dst, struct page *src,
 	if (likely(src)) {
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 		if (ContPteHugePage(src) && ContPteHugePage(dst))
-			return cow_cont_pte_user_page(dst, src, vmf);
+			return cow_cont_pte_user_page(dst, src, vmf) ? 0 : -EAGAIN;
 #endif
 		copy_user_highpage(dst, src, addr, vma);
 		return 0;
