@@ -5033,6 +5033,12 @@ static inline bool f2fs_force_buffered_io(struct inode *inode,
 		return true;
 	if (f2fs_compressed_file(inode))
 		return true;
+	/*
+	 * Inline data has no block to read from: the direct path returned
+	 * zeros. Writes convert the inode before the IO.
+	 */
+	if (rw == READ && f2fs_has_inline_data(inode))
+		return true;
 	if (f2fs_is_multi_device(sbi))
 		return true;
 	/*
