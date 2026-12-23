@@ -4169,6 +4169,9 @@ try_onemore:
 		(test_opt(sbi, POSIX_ACL) ? SB_POSIXACL : 0);
 	memcpy(&sb->s_uuid, raw_super->uuid, sizeof(raw_super->uuid));
 	sb->s_iflags |= SB_I_CGROUPWB;
+	/* As btrfs: the block layer's guess (512 KB on the OP10P) is low for UFS. */
+	sb->s_bdi->ra_pages = max_t(unsigned long, sb->s_bdi->ra_pages,
+				    SZ_2M / PAGE_SIZE);
 
 	/* init f2fs-specific super block info */
 	sbi->valid_super_block = valid_super_block;
